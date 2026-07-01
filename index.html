@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="To-Do List Life Dashboard — a personal productivity hub with a focus timer, task list, and quick links." />
+    <title>Life Dashboard</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-theme="light">
+
+    <!-- ============================
+         HEADER — Greeting & Controls
+         ============================ -->
+    <header>
+      <div class="theme-toggle">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Switch to Dark Mode"
+        >Dark Mode</button>
+      </div>
+
+      <div class="greeting-section">
+        <div class="greeting-text">
+          <p id="greeting-text" aria-live="polite"></p>
+        </div>
+
+        <div class="clock-display">
+          <time id="clock-display" aria-label="Current time"></time>
+        </div>
+
+        <div class="date-display">
+          <time id="date-display" aria-label="Current date"></time>
+        </div>
+
+        <div class="name-controls">
+          <form id="name-form" novalidate>
+            <label for="name-input">Your name</label>
+            <input
+              type="text"
+              id="name-input"
+              name="name"
+              maxlength="50"
+              placeholder="Enter your name"
+              aria-label="Enter your name (up to 50 characters)"
+              aria-describedby="name-error"
+              autocomplete="given-name"
+            />
+            <button type="submit" aria-label="Save name">Save</button>
+            <p
+              id="name-error"
+              class="error-message"
+              role="alert"
+              aria-live="assertive"
+            ></p>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================
+         MAIN — Dashboard Grid
+         ============================ -->
+    <main class="dashboard-grid">
+
+      <!-- Focus Timer Widget -->
+      <section class="widget timer-widget" aria-labelledby="timer-heading">
+        <h2 id="timer-heading">Focus Timer</h2>
+
+        <div
+          id="timer-display"
+          class="timer-display"
+          aria-live="polite"
+          aria-label="Timer countdown"
+          role="timer"
+        >25:00</div>
+
+        <div class="timer-controls">
+          <button
+            id="timer-start"
+            type="button"
+            aria-label="Start timer"
+          >Start</button>
+          <button
+            id="timer-stop"
+            type="button"
+            aria-label="Stop timer"
+          >Stop</button>
+          <button
+            id="timer-reset"
+            type="button"
+            aria-label="Reset timer"
+          >Reset</button>
+        </div>
+
+        <form id="duration-form" novalidate>
+          <label for="duration-input">Session duration (minutes)</label>
+          <input
+            type="number"
+            id="duration-input"
+            name="duration"
+            min="1"
+            max="120"
+            placeholder="1–120"
+            aria-label="Session duration in minutes (1 to 120)"
+            aria-describedby="duration-error"
+          />
+          <button type="submit" aria-label="Set session duration">Set</button>
+          <p
+            id="duration-error"
+            class="error-message"
+            role="alert"
+            aria-live="assertive"
+          ></p>
+        </form>
+      </section>
+
+      <!-- To-Do List Widget -->
+      <section class="widget todo-widget" aria-labelledby="todo-heading">
+        <h2 id="todo-heading">To-Do List</h2>
+
+        <form id="task-form" novalidate>
+          <label for="task-input">New task</label>
+          <input
+            type="text"
+            id="task-input"
+            name="task"
+            maxlength="200"
+            placeholder="Add a new task…"
+            aria-label="New task description (up to 200 characters)"
+            aria-describedby="task-error"
+          />
+          <button type="submit" aria-label="Add task">Add</button>
+          <p
+            id="task-error"
+            class="error-message"
+            role="alert"
+            aria-live="assertive"
+          ></p>
+        </form>
+
+        <ul
+          id="task-list"
+          class="task-list"
+          role="list"
+          aria-label="Task list"
+        ></ul>
+      </section>
+
+      <!-- Quick Links Widget -->
+      <section class="widget links-widget" aria-labelledby="links-heading">
+        <h2 id="links-heading">Quick Links</h2>
+
+        <form id="link-form" novalidate>
+          <div class="form-field">
+            <label for="link-label-input">Link label</label>
+            <input
+              type="text"
+              id="link-label-input"
+              name="link-label"
+              maxlength="100"
+              placeholder="e.g. GitHub"
+              aria-label="Link label (up to 100 characters)"
+              aria-describedby="link-label-error"
+            />
+            <p
+              id="link-label-error"
+              class="error-message"
+              role="alert"
+              aria-live="assertive"
+            ></p>
+          </div>
+
+          <div class="form-field">
+            <label for="link-url-input">Link URL</label>
+            <input
+              type="url"
+              id="link-url-input"
+              name="link-url"
+              maxlength="2048"
+              placeholder="https://example.com"
+              aria-label="Link URL starting with http:// or https:// (up to 2048 characters)"
+              aria-describedby="link-url-error"
+            />
+            <p
+              id="link-url-error"
+              class="error-message"
+              role="alert"
+              aria-live="assertive"
+            ></p>
+          </div>
+
+          <button type="submit" aria-label="Add quick link">Add Link</button>
+          <p
+            id="link-limit-error"
+            class="error-message"
+            role="alert"
+            aria-live="assertive"
+          ></p>
+        </form>
+
+        <ul
+          id="link-list"
+          class="link-list"
+          role="list"
+          aria-label="Quick links list"
+        ></ul>
+      </section>
+
+    </main>
+
+    <!-- ============================
+         FOOTER
+         ============================ -->
+    <footer>
+      <p>Life Dashboard &copy; <span id="footer-year"></span></p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

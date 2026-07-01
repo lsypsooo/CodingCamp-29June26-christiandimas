@@ -1,0 +1,18 @@
+{
+  "name": "todo-life-dashboard",
+  "version": "1.0.0",
+  "description": "To-Do List Life Dashboard — single-page productivity app",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:property": "vitest run tests/property/",
+    "test:unit": "vitest run tests/unit/"
+  },
+  "devDependencies": {
+    "fast-check": "^3.0.0",
+    "happy-dom": "^20.10.6",
+    "jsdom": "^29.1.1",
+    "vitest": "^3.0.0"
+  }
+}
