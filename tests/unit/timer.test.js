@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 // Feature: todo-life-dashboard — TimerManager and TimerWidget unit tests
 
 /**

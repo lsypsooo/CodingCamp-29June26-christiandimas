@@ -138,7 +138,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - `toggle()`: flips `data-theme`, persists new value, updates `#theme-toggle` label and `aria-label`; on CSS failure shows error adjacent to toggle
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
 
-- [-] 11. Write property-based and unit tests for `ThemeManager` (Property 22)
+- [x] 11. Write property-based and unit tests for `ThemeManager` (Property 22)
   - [ ]* 11.1 Write property test for theme toggle round-trip — Property 22
     - **Property 22: Theme Toggle Round-Trip**
     - Simulate `ThemeManager` with injected `localStorage` stub; for each initial theme, assert `toggle()` switches to opposite, persists, updates `data-theme`; two `toggle()` calls return to original
@@ -159,7 +159,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - `init()`: reads `userName`, stores in-memory, fires `name:updated` if value found
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-- [-] 13. Write property-based and unit tests for `NameManager` (Properties 5–6)
+- [ ] 13. Write property-based and unit tests for `NameManager` (Properties 5–6)
   - [ ]* 13.1 Write property test for name persistence round-trip — Property 5
     - **Property 5: Name Persistence Round-Trip**
     - Generate name strings 1–50 chars (trimmed); call `save()` then re-`init()`; assert `getName()` returns trimmed name
@@ -187,7 +187,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - Listen to `name:updated` on `document` to re-render greeting suffix; listen to `name:cleared` to remove suffix
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.3, 2.5_
 
-- [-] 15. Write unit tests for `GreetingWidget`
+- [x] 15. Write unit tests for `GreetingWidget`
   - [ ]* 15.1 Write unit tests for `GreetingWidget` DOM integration
     - Set up jsdom; stub `setInterval`; call `GreetingWidget.init()` and tick once
     - Assert `#greeting-text`, `#clock-display`, `#date-display` are populated
@@ -203,7 +203,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - `saveDuration(raw)`: parses to integer; if in [1, 120] persists and calls `TimerWidget.applyNewDuration(minutes)` only when timer is stopped; else shows `#duration-error`
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [-] 17. Write property-based and unit tests for `TimerManager` (Properties 7–9)
+- [x] 17. Write property-based and unit tests for `TimerManager` (Properties 7–9)
   - [ ]* 17.1 Write property test for timer display for any configured duration — Property 7
     - **Property 7: Timer Display for Any Configured Duration**
     - Generate integer minutes [1, 120]; call `saveDuration`, then `TimerWidget.reset()` (stubbed); assert display equals `MM:00`
@@ -241,7 +241,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - `applyNewDuration(minutes)`: if not running, updates `remaining` and re-renders; otherwise no-op
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.3, 4.4_
 
-- [-] 19. Write unit tests for `TimerWidget`
+- [x] 19. Write unit tests for `TimerWidget`
   - [ ]* 19.1 Write unit tests for `TimerWidget` state machine
     - Test `start()` → running state: `remaining` decrements each tick
     - Test `stop()` → paused: `remaining` preserved
@@ -252,10 +252,10 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
 
   - _File: `tests/unit/timer.test.js`_
 
-- [~] 20. Checkpoint — Timer and Name modules complete
+- [x] 20. Checkpoint — Timer and Name modules complete
   - Ensure all tests in `tests/unit/timer.test.js`, `tests/unit/greeting.test.js`, `tests/property/timer.property.test.js`, `tests/property/greeting.property.test.js` pass. Ask the user if questions arise.
 
-- [~] 21. Implement `TaskManager` in `js/app.js`
+- [x] 21. Implement `TaskManager` in `js/app.js`
   - Write the `TaskManager` IIFE module: `init()`, `addTask(raw)`, `toggleTask(id)`, `deleteTask(id)`, `editTask(id, raw)`
   - Import `normalise`, `isDuplicate`, `generateId` from `js/modules/taskUtils.js` (or inline equivalent for app.js)
   - `init()`: reads `tasks` from `StorageManager`, parses JSON (defaults to `[]` on failure), calls `_render()`
@@ -316,10 +316,10 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - _File: `tests/property/tasks.property.test.js`, `tests/unit/tasks.test.js`_
 
 
-- [~] 23. Checkpoint — TaskManager complete
+- [x] 23. Checkpoint — TaskManager complete
   - Ensure all tests in `tests/unit/tasks.test.js` and `tests/property/tasks.property.test.js` pass. Ask the user if questions arise.
 
-- [~] 24. Implement `LinkManager` in `js/app.js`
+- [x] 24. Implement `LinkManager` in `js/app.js`
   - Write the `LinkManager` IIFE module: `init()`, `addLink(rawLabel, rawUrl)`, `deleteLink(id)`
   - Import `validateUrl`, `generateId` from the utility modules (or inline equivalent)
   - `init()`: reads `quickLinks` from `StorageManager`, parses JSON (defaults to `[]` on failure), calls `_render()`
@@ -364,7 +364,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
   - _File: `tests/property/links.property.test.js`, `tests/unit/links.test.js`_
 
 
-- [~] 26. Implement `AppInit` and wire all modules in `js/app.js`
+- [x] 26. Implement `AppInit` and wire all modules in `js/app.js`
   - Write the `AppInit` IIFE module with a single `init()` method
   - On `DOMContentLoaded`, call in order: `ThemeManager.init()`, `NameManager.init()`, `GreetingWidget.init()`, `TimerManager.init()`, `TimerWidget.init()`, `TaskManager.init()`, `LinkManager.init()`
   - Wire the duration form submit event to `TimerManager.saveDuration()`
@@ -387,7 +387,7 @@ Implementation order: project scaffold → pure utility modules → HTML/CSS →
 
   - _File: `tests/unit/smoke.test.js`_
 
-- [~] 28. Final checkpoint — Full test suite passes
+- [x] 28. Final checkpoint — Full test suite passes
   - Run `npx vitest run` and ensure all tests pass (unit + property)
   - Verify `index.html` opens in browser with no console errors, all four widgets visible and interactive
   - Ask the user if any adjustments are needed before closing.

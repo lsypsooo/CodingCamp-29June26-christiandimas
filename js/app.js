@@ -8,9 +8,9 @@
  *   GreetingWidget   — live clock, date, and personalised greeting
  *   TimerManager     — session duration save/restore/validate
  *   TimerWidget      — Pomodoro countdown display and controls
- *   // TaskManager   — (added in a later task)
- *   // LinkManager   — (added in a later task)
- *   // AppInit       — (added in a later task)
+ *   TaskManager      — CRUD, duplicate detection, localStorage sync
+ *   LinkManager      — Quick Links CRUD, URL validation, localStorage sync
+ *   AppInit          — Wire all modules together on DOMContentLoaded
  */
 
 import {
@@ -25,6 +25,16 @@ import {
   safeSet,
   safeRemove,
 } from './modules/storageUtils.js';
+
+import {
+  normalise,
+  isDuplicate,
+  generateId,
+} from './modules/taskUtils.js';
+
+import {
+  validateUrl,
+} from './modules/linkUtils.js';
 
 // =============================================================================
 // StorageManager — Tasks 9  (Requirements 8.7, 9.5)
@@ -617,55 +627,616 @@ export function createTimerWidget(timerManager, displayEl) {
 }
 
 // =============================================================================
-// TaskManager — placeholder (implemented in a later task)
+// TaskManager — Task 21  (Requirements 5.1–5.11, 6.1–6.6)
 // =============================================================================
-// const TaskManager = (() => { ... })();
+
+const TaskManager = (() => {
+  /** @type {Array<{id: string, description: string, completed: boolean, createdAt: number, normalised: string}>} */
+  let _tasks = [];
+
+  /** @returns {HTMLElement|null} */
+  function _errorEl() {
+    return document.getElementById('task-error');
+  }
+
+  /** Show or hide the task error element. */
+  function _setError(msg) {
+    const el = _errorEl();
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  /** Write the current task list to localStorage. */
+  function _persist() {
+    StorageManager.set('tasks', JSON.stringify(_tasks));
+  }
+
+  /**
+   * Rebuild the #task-list DOM from the in-memory task array.
+   * Each task is rendered as a list item with:
+   * - Toggle button (aria-checked) for completed status
+   * - Task description text
+   * - Edit button
+   * - Delete button
+   * When in edit mode, the description is replaced with an input field + confirm/cancel buttons.
+   */
+  function _render() {
+    const listEl = document.getElementById('task-list');
+    if (!listEl) return;
+
+    // Clear existing content
+    listEl.innerHTML = '';
+
+    _tasks.forEach((task) => {
+      const li = document.createElement('li');
+      li.className = 'task-item';
+      li.setAttribute('data-task-id', task.id);
+
+      // Toggle button
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'task-toggle';
+      toggleBtn.setAttribute('aria-label', task.completed ? 'Mark as incomplete' : 'Mark as complete');
+      toggleBtn.setAttribute('aria-checked', String(task.completed));
+      toggleBtn.setAttribute('role', 'checkbox');
+      toggleBtn.textContent = task.completed ? '✓' : '○';
+      toggleBtn.addEventListener('click', () => toggleTask(task.id));
+
+      // Task description
+      const descSpan = document.createElement('span');
+      descSpan.className = 'task-description';
+      if (task.completed) {
+        descSpan.classList.add('task-completed');
+      }
+      descSpan.textContent = task.description;
+
+      // Edit button
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'task-edit';
+      editBtn.setAttribute('aria-label', `Edit task: ${task.description}`);
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => _enterEditMode(task.id));
+
+      // Delete button
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'task-delete';
+      deleteBtn.setAttribute('aria-label', `Delete task: ${task.description}`);
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+      li.appendChild(toggleBtn);
+      li.appendChild(descSpan);
+      li.appendChild(editBtn);
+      li.appendChild(deleteBtn);
+
+      listEl.appendChild(li);
+    });
+  }
+
+  /**
+   * Enter edit mode for a task: replace the description span with an input field
+   * and show confirm/cancel buttons.
+   * @param {string} id
+   */
+  function _enterEditMode(id) {
+    const task = _tasks.find((t) => t.id === id);
+    if (!task) return;
+
+    const li = document.querySelector(`[data-task-id="${id}"]`);
+    if (!li) return;
+
+    // Replace the description span with an input field
+    const descSpan = li.querySelector('.task-description');
+    if (!descSpan) return;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'task-edit-input';
+    input.value = task.description;
+    input.maxLength = 200;
+    input.setAttribute('aria-label', 'Edit task description');
+
+    // Error message container for edit mode
+    const editError = document.createElement('span');
+    editError.className = 'task-edit-error';
+    editError.setAttribute('role', 'alert');
+    editError.setAttribute('aria-live', 'assertive');
+    editError.hidden = true;
+
+    // Confirm button
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'task-edit-confirm';
+    confirmBtn.textContent = 'Confirm';
+    confirmBtn.setAttribute('aria-label', 'Confirm edit');
+    confirmBtn.addEventListener('click', () => {
+      const trimmed = input.value.trim();
+
+      // Validate empty
+      if (trimmed.length === 0) {
+        editError.textContent = 'Task description cannot be empty.';
+        editError.hidden = false;
+        return;
+      }
+
+      // Validate duplicate (excluding self)
+      const norm = normalise(trimmed);
+      if (isDuplicate(norm, _tasks, id)) {
+        editError.textContent = 'This task already exists.';
+        editError.hidden = false;
+        input.value = trimmed; // Preserve input
+        return;
+      }
+
+      // Valid edit
+      editTask(id, trimmed);
+    });
+
+    // Cancel button
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'task-edit-cancel';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.setAttribute('aria-label', 'Cancel edit');
+    cancelBtn.addEventListener('click', () => {
+      _render(); // Restore the original state
+    });
+
+    // Hide edit/delete buttons during edit mode
+    const editBtn = li.querySelector('.task-edit');
+    const deleteBtn = li.querySelector('.task-delete');
+    if (editBtn) editBtn.hidden = true;
+    if (deleteBtn) deleteBtn.hidden = true;
+
+    // Replace description with input + controls
+    descSpan.replaceWith(input);
+    li.appendChild(editError);
+    li.appendChild(confirmBtn);
+    li.appendChild(cancelBtn);
+
+    // Focus the input
+    input.focus();
+
+    // Clear error when user types
+    input.addEventListener('input', () => {
+      editError.hidden = true;
+    });
+  }
+
+  /**
+   * Initialize TaskManager: load tasks from localStorage and render.
+   */
+  function init() {
+    _setError('');
+    const raw = StorageManager.get('tasks');
+    
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        _tasks = parsed;
+      } else {
+        _tasks = [];
+      }
+    } catch (err) {
+      // Parse failure — default to empty array
+      _tasks = [];
+    }
+
+    _render();
+  }
+
+  /**
+   * Add a new task to the list.
+   * @param {string} raw - Raw input from the user
+   */
+  function addTask(raw) {
+    const trimmed = String(raw).trim();
+
+    // Validate: empty
+    if (trimmed.length === 0) {
+      _setError('Task description cannot be empty.');
+      return;
+    }
+
+    // Validate: > 200 chars
+    if (trimmed.length > 200) {
+      _setError('Task description must be 200 characters or fewer.');
+      return;
+    }
+
+    // Validate: duplicate
+    const norm = normalise(trimmed);
+    if (isDuplicate(norm, _tasks, null)) {
+      _setError('This task already exists.');
+      // Preserve the input so the user can modify it
+      return;
+    }
+
+    // Create new task
+    const task = {
+      id: generateId('t'),
+      description: trimmed,
+      completed: false,
+      createdAt: Date.now(),
+      normalised: norm,
+    };
+
+    _tasks.push(task);
+    _setError('');
+    _persist();
+    _render();
+
+    // Clear the input field
+    const input = document.getElementById('task-input');
+    if (input) input.value = '';
+  }
+
+  /**
+   * Toggle the completed status of a task.
+   * @param {string} id
+   */
+  function toggleTask(id) {
+    const task = _tasks.find((t) => t.id === id);
+    if (!task) return;
+
+    task.completed = !task.completed;
+    _persist();
+    _render();
+  }
+
+  /**
+   * Delete a task from the list.
+   * @param {string} id
+   */
+  function deleteTask(id) {
+    _tasks = _tasks.filter((t) => t.id !== id);
+    _persist();
+    _render();
+  }
+
+  /**
+   * Edit an existing task's description.
+   * @param {string} id
+   * @param {string} raw - New description
+   */
+  function editTask(id, raw) {
+    const task = _tasks.find((t) => t.id === id);
+    if (!task) return;
+
+    const trimmed = String(raw).trim();
+
+    // Validate: empty
+    if (trimmed.length === 0) {
+      // This should be caught by the UI, but double-check
+      return;
+    }
+
+    // Validate: duplicate (excluding self)
+    const norm = normalise(trimmed);
+    if (isDuplicate(norm, _tasks, id)) {
+      // This should be caught by the UI, but double-check
+      return;
+    }
+
+    // Update task
+    task.description = trimmed;
+    task.normalised = norm;
+    _persist();
+    _render();
+  }
+
+  return { init, addTask, toggleTask, deleteTask, editTask };
+})();
 
 
 // =============================================================================
-// LinkManager — placeholder (implemented in a later task)
+// LinkManager — Task 24  (Requirements 7.1–7.8)
 // =============================================================================
-// const LinkManager = (() => { ... })();
+
+const LinkManager = (() => {
+  /** @type {Array<{id: string, label: string, url: string}>} */
+  let _links = [];
+
+  /** @returns {HTMLElement|null} */
+  function _labelErrorEl() {
+    return document.getElementById('link-label-error');
+  }
+
+  /** @returns {HTMLElement|null} */
+  function _urlErrorEl() {
+    return document.getElementById('link-url-error');
+  }
+
+  /** @returns {HTMLElement|null} */
+  function _limitErrorEl() {
+    return document.getElementById('link-limit-error');
+  }
+
+  /** Show or hide the link label error element. */
+  function _setLabelError(msg) {
+    const el = _labelErrorEl();
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  /** Show or hide the link URL error element. */
+  function _setUrlError(msg) {
+    const el = _urlErrorEl();
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  /** Show or hide the link limit error element. */
+  function _setLimitError(msg) {
+    const el = _limitErrorEl();
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = !msg;
+  }
+
+  /** Write the current link list to localStorage. */
+  function _persist() {
+    StorageManager.set('quickLinks', JSON.stringify(_links));
+  }
+
+  /**
+   * Rebuild the #link-list DOM from the in-memory link array.
+   * Each link is rendered as a list item with:
+   * - An anchor tag with target="_blank" and rel="noopener noreferrer"
+   * - Delete button
+   * Shows an empty-state message when the array is empty.
+   */
+  function _render() {
+    const listEl = document.getElementById('link-list');
+    if (!listEl) return;
+
+    // Clear existing content
+    listEl.innerHTML = '';
+
+    if (_links.length === 0) {
+      // Empty state
+      const emptyMsg = document.createElement('li');
+      emptyMsg.className = 'empty-state';
+      emptyMsg.textContent = 'No quick links yet. Add one above!';
+      listEl.appendChild(emptyMsg);
+      return;
+    }
+
+    _links.forEach((link) => {
+      const li = document.createElement('li');
+      li.className = 'link-item';
+      li.setAttribute('data-link-id', link.id);
+
+      // Link anchor
+      const anchor = document.createElement('a');
+      anchor.href = link.url;
+      anchor.textContent = link.label;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.setAttribute('aria-label', `${link.label} (opens in new tab)`);
+
+      // Delete button
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'link-delete';
+      deleteBtn.setAttribute('aria-label', `Delete link: ${link.label}`);
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => deleteLink(link.id));
+
+      li.appendChild(anchor);
+      li.appendChild(deleteBtn);
+      listEl.appendChild(li);
+    });
+  }
+
+  /**
+   * Initialize LinkManager: load links from localStorage and render.
+   */
+  function init() {
+    _setLabelError('');
+    _setUrlError('');
+    _setLimitError('');
+
+    const raw = StorageManager.get('quickLinks');
+    
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        _links = parsed;
+      } else {
+        _links = [];
+      }
+    } catch (err) {
+      // Parse failure — default to empty array
+      _links = [];
+    }
+
+    _render();
+  }
+
+  /**
+   * Add a new link to the list.
+   * @param {string} rawLabel - Raw label input from the user
+   * @param {string} rawUrl - Raw URL input from the user
+   */
+  function addLink(rawLabel, rawUrl) {
+    const trimmedLabel = String(rawLabel).trim();
+    const trimmedUrl = String(rawUrl).trim();
+
+    // Clear previous errors
+    _setLabelError('');
+    _setUrlError('');
+    _setLimitError('');
+
+    // Validate: empty label
+    if (trimmedLabel.length === 0) {
+      _setLabelError('Link label cannot be empty.');
+      return;
+    }
+
+    // Validate: empty URL
+    if (trimmedUrl.length === 0) {
+      _setUrlError('Link URL cannot be empty.');
+      return;
+    }
+
+    // Validate: invalid URL scheme
+    if (!validateUrl(trimmedUrl)) {
+      _setUrlError('URL must start with http:// or https://');
+      return;
+    }
+
+    // Validate: maximum 20 links
+    if (_links.length >= 20) {
+      _setLimitError('Maximum 20 links reached.');
+      return;
+    }
+
+    // Create new link
+    const link = {
+      id: generateId('l'),
+      label: trimmedLabel,
+      url: trimmedUrl,
+    };
+
+    _links.push(link);
+    _persist();
+    _render();
+
+    // Clear the input fields
+    const labelInput = document.getElementById('link-label-input');
+    const urlInput = document.getElementById('link-url-input');
+    if (labelInput) labelInput.value = '';
+    if (urlInput) urlInput.value = '';
+  }
+
+  /**
+   * Delete a link from the list.
+   * @param {string} id
+   */
+  function deleteLink(id) {
+    _links = _links.filter((l) => l.id !== id);
+    _persist();
+    _render();
+  }
+
+  return { init, addLink, deleteLink };
+})();
 
 
 // =============================================================================
-// AppInit — placeholder (implemented in a later task)
+// AppInit — Task 26  (Requirements 9.5)
 // =============================================================================
-// Wire all modules together on DOMContentLoaded.
-// const AppInit = (() => { ... })();
-//
-// For now, bootstrap the six implemented modules directly:
 
+const AppInit = (() => {
+  /**
+   * Initialize all modules and wire all event handlers.
+   * Should be called once on DOMContentLoaded.
+   */
+  function init() {
+    // Initialize all modules in order
+    ThemeManager.init();
+    NameManager.init();
+    GreetingWidget.init();
+    TimerManager.init();
+    TimerWidget.init();
+    TaskManager.init();
+    LinkManager.init();
+
+    // Wire theme toggle button
+    const themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => ThemeManager.toggle());
+    }
+
+    // Wire name form
+    const nameForm = document.getElementById('name-form');
+    if (nameForm) {
+      nameForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('name-input');
+        if (input) NameManager.save(input.value);
+      });
+    }
+
+    // Wire duration form
+    const durationForm = document.getElementById('duration-form');
+    if (durationForm) {
+      durationForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('duration-input');
+        if (input) TimerManager.saveDuration(input.value);
+      });
+    }
+
+    // Timer control buttons are wired by TimerWidget.init()
+
+    // Wire task form
+    const taskForm = document.getElementById('task-form');
+    if (taskForm) {
+      taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('task-input');
+        if (input) TaskManager.addTask(input.value);
+      });
+    }
+
+    // Clear task error when user types
+    const taskInput = document.getElementById('task-input');
+    if (taskInput) {
+      taskInput.addEventListener('input', () => {
+        const errorEl = document.getElementById('task-error');
+        if (errorEl) errorEl.hidden = true;
+      });
+    }
+
+    // Task list delegated events are handled by TaskManager._render()
+    // (toggle, delete, edit, confirm, cancel buttons are wired during rendering)
+
+    // Wire link form
+    const linkForm = document.getElementById('link-form');
+    if (linkForm) {
+      linkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const labelInput = document.getElementById('link-label-input');
+        const urlInput = document.getElementById('link-url-input');
+        if (labelInput && urlInput) {
+          LinkManager.addLink(labelInput.value, urlInput.value);
+        }
+      });
+    }
+
+    // Clear link errors when user types
+    const linkLabelInput = document.getElementById('link-label-input');
+    const linkUrlInput = document.getElementById('link-url-input');
+    if (linkLabelInput) {
+      linkLabelInput.addEventListener('input', () => {
+        const errorEl = document.getElementById('link-label-error');
+        if (errorEl) errorEl.hidden = true;
+      });
+    }
+    if (linkUrlInput) {
+      linkUrlInput.addEventListener('input', () => {
+        const urlErrorEl = document.getElementById('link-url-error');
+        const limitErrorEl = document.getElementById('link-limit-error');
+        if (urlErrorEl) urlErrorEl.hidden = true;
+        if (limitErrorEl) limitErrorEl.hidden = true;
+      });
+    }
+
+    // Link list delegated events are handled by LinkManager._render()
+    // (delete buttons are wired during rendering)
+  }
+
+  return { init };
+})();
+
+// Bootstrap the application
 document.addEventListener('DOMContentLoaded', () => {
-  ThemeManager.init();
-  NameManager.init();
-  GreetingWidget.init();
-  TimerManager.init();
-  TimerWidget.init();
-
-  // Theme toggle button
-  const themeBtn = document.getElementById('theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => ThemeManager.toggle());
-  }
-
-  // Name form
-  const nameForm = document.getElementById('name-form');
-  if (nameForm) {
-    nameForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('name-input');
-      if (input) NameManager.save(input.value);
-    });
-  }
-
-  // Duration form
-  const durationForm = document.getElementById('duration-form');
-  if (durationForm) {
-    durationForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('duration-input');
-      if (input) TimerManager.saveDuration(input.value);
-    });
-  }
+  AppInit.init();
 });

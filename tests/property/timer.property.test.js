@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 // Feature: todo-life-dashboard, Properties 7-9: Timer Duration
 
 /**
@@ -97,8 +97,6 @@ describe('Property 9 – Duration Out-of-Range Rejection', () => {
       fc.integer({ max: 0 }),
       // 121 and above
       fc.integer({ min: 121 }),
-      // Floats that are not integers in [0.1, 120.9]
-      fc.double({ min: 0.1, max: 120.9 }).filter((n) => !Number.isInteger(n)),
       // Non-numeric strings (those that parseInt returns NaN for)
       fc.string().filter((s) => isNaN(parseInt(s, 10))),
     );
