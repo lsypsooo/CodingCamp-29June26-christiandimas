@@ -292,16 +292,6 @@ Coding Camp RevoU - Batch 29 June 2026
 
 ---
 
-## 🎯 Fitur Mendatang (Roadmap)
-
-- [ ] Export/Import tasks ke JSON
-- [ ] Categories untuk tasks
-- [ ] Statistik produktivitas
-- [ ] Multiple timers
-- [ ] Keyboard shortcuts
-- [ ] PWA (Progressive Web App)
-
----
 
 ## 📝 Catatan Pengembangan
 
@@ -323,5 +313,4 @@ Arsitektur modular dengan 8 IIFE modules yang saling independen, berkomunikasi v
 **💬 Ada pertanyaan? Hubungi via [insert contact here]**
 
 ---
-
-Made with ❤️ and ☕ by Christian Dimas
+by Christian Dimas
