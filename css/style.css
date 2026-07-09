@@ -1,66 +1,70 @@
-/* css/style.css — To-Do List Life Dashboard
-   Tasks 8.1, 8.2, 8.3
-   Requirements: 3.7, 8.1, 8.8, 8.9, 9.6
+/* ================================================================
+   MODERN TO-DO LIST LIFE DASHBOARD - 10X BETTER UI
+   Premium Design with Glassmorphism, Gradients & Smooth Animations
+   ================================================================ */
+
+/* ============================================================
+   CSS CUSTOM PROPERTIES - MODERN COLOR PALETTE
    ============================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Gradient Backgrounds */
+  --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --bg: #f0f4f8;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  
+  /* Text Colors */
+  --text: #1a202c;
+  --text-muted: #718096;
+  
+  /* Accent Colors - Vibrant Purple/Blue */
+  --accent: #667eea;
+  --accent-hover: #5568d3;
+  --accent-light: #f0f4ff;
+  
+  /* Status Colors */
+  --success: #48bb78;
+  --error: #f56565;
+  --warning: #ed8936;
+  
+  /* UI Elements */
+  --border: #e2e8f0;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.12);
+  --radius: 16px;
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-gradient: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 100%);
+  --bg: #0f1419;
+  --surface: #1a1f2e;
+  --surface-glass: rgba(26, 31, 46, 0.85);
+  
+  --text: #f7fafc;
+  --text-muted: #a0aec0;
+  
+  --accent: #9f7aea;
+  --accent-hover: #b794f4;
+  --accent-light: #2d3748;
+  
+  --success: #68d391;
+  --error: #fc8181;
+  --warning: #f6ad55;
+  
+  --border: #2d3748;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
 
 
 /* ============================================================
-   TASK 8.1 — CSS Custom Properties & Base Styles
+   BASE RESET & TYPOGRAPHY
    ============================================================ */
 
-/*
-  Light theme (default).
-  Contrast ratios verified against WCAG AA:
-    --text (#1a1a1a) on --bg (#f5f5f5)       ≈ 16.8:1  ✓
-    --text (#1a1a1a) on --surface (#ffffff)   ≈ 19.4:1  ✓
-    --text-muted (#6b7280) on --surface       ≈  5.9:1  ✓
-    --accent (#2563eb) on --surface           ≈  5.9:1  ✓ (text)
-    --accent (#2563eb) on --bg                ≈  5.3:1  ✓ (UI 3:1)
-    --error (#b91c1c) on --surface            ≈  6.6:1  ✓
-*/
-:root,
-[data-theme="light"] {
-  --bg:         #f5f5f5;
-  --surface:    #ffffff;
-  --text:       #1a1a1a;
-  --text-muted: #6b7280;
-  --accent:     #2563eb;
-  --accent-hover: #1d4ed8;
-  --border:     #d1d5db;
-  --error:      #b91c1c;
-  --shadow:     0 1px 4px rgba(0, 0, 0, 0.10), 0 0 1px rgba(0, 0, 0, 0.06);
-  --radius:     0.5rem;
-  --transition: 0.15s ease;
-}
-
-/*
-  Dark theme overrides.
-  Contrast ratios verified against WCAG AA:
-    --text (#e2e8f0) on --bg (#1a1a2e)        ≈ 12.4:1  ✓
-    --text (#e2e8f0) on --surface (#16213e)   ≈ 11.4:1  ✓
-    --text-muted (#94a3b8) on --surface       ≈  4.7:1  ✓
-    --accent (#60a5fa) on --surface           ≈  6.8:1  ✓ (text)
-    --accent (#60a5fa) on --bg                ≈  7.4:1  ✓ (UI 3:1)
-    --error (#fca5a5) on --surface            ≈  8.2:1  ✓
-*/
-[data-theme="dark"] {
-  --bg:         #1a1a2e;
-  --surface:    #16213e;
-  --text:       #e2e8f0;
-  --text-muted: #94a3b8;
-  --accent:     #60a5fa;
-  --accent-hover: #93c5fd;
-  --border:     #334155;
-  --error:      #fca5a5;
-  --shadow:     0 1px 6px rgba(0, 0, 0, 0.40), 0 0 1px rgba(0, 0, 0, 0.25);
-  --radius:     0.5rem;
-  --transition: 0.15s ease;
-}
-
-/* Base reset */
-*,
-*::before,
-*::after {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -72,28 +76,80 @@ html {
 }
 
 body {
-  background-color: var(--bg);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.6;
   min-height: 100vh;
-  transition: background-color var(--transition), color var(--transition);
+  transition: all var(--transition);
+  position: relative;
+  overflow-x: hidden;
 }
 
-/* Header */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(159, 122, 234, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* ============================================================
+   HEADER - GLASSMORPHISM DESIGN
+   ============================================================ */
+
 header {
-  background-color: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: var(--shadow);
-  padding: 2rem 2rem 1.5rem;
+  padding: 3rem 2rem 2.5rem;
   position: relative;
+  z-index: 10;
+  margin-bottom: 3rem;
 }
 
 .theme-toggle {
   position: absolute;
-  top: 1rem;
-  right: 1.5rem;
+  top: 1.5rem;
+  right: 2rem;
+  z-index: 20;
 }
+
+#theme-toggle {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#theme-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  background: var(--accent-hover);
+}
+
+#theme-toggle:active {
+  transform: translateY(0);
+}
+
 
 .greeting-section {
   max-width: 1200px;
@@ -102,657 +158,859 @@ header {
 }
 
 #greeting-text {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 1rem;
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+  animation: fadeInUp 0.6s ease;
 }
 
 #clock-display {
-  font-size: 3.5rem;
-  font-weight: 700;
+  font-size: 5rem;
+  font-weight: 800;
   letter-spacing: 0.05em;
-  color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 50%, #ed64a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   font-variant-numeric: tabular-nums;
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  text-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+  animation: fadeInUp 0.6s ease 0.1s backwards;
 }
 
 #date-display {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   color: var(--text-muted);
+  font-weight: 500;
   display: block;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.6s ease 0.2s backwards;
 }
 
-/* Name controls */
+
 .name-controls {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 0.5rem;
+  animation: fadeInUp 0.6s ease 0.3s backwards;
 }
 
 #name-form {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   justify-content: center;
+  background: var(--surface);
+  padding: 1rem 1.5rem;
+  border-radius: 50px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
 }
 
 #name-form label {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.8rem;
 }
 
 #name-input {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.95rem;
-  background-color: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  background: var(--bg);
   color: var(--text);
-  width: min(100%, 16rem);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  width: min(100%, 18rem);
+  transition: all var(--transition);
   text-align: center;
-}
-
-#name-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-color: var(--accent);
-}
-
-#name-form button {
-  background-color: var(--accent);
-  color: #ffffff;
-  border: none;
-  padding: 0.5rem 1rem;
   font-weight: 500;
 }
 
+#name-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  transform: scale(1.02);
+}
+
+#name-form button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+}
+
 #name-form button:hover {
-  background-color: var(--accent-hover);
-}
-
-#name-error {
-  font-size: 0.8rem;
-  color: var(--error);
-  width: 100%;
-  text-align: center;
-  margin-top: 0.5rem;
-}
-
-/* Footer */
-footer {
-  text-align: center;
-  padding: 1.25rem 1.5rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  border-top: 1px solid var(--border);
-  background-color: var(--surface);
-  margin-top: 2rem;
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
 
 /* ============================================================
-   TASK 8.2 — Responsive Dashboard Grid & Widget Styles
+   MAIN DASHBOARD GRID - MODERN LAYOUT
    ============================================================ */
 
 main.dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
-  gap: 1.5rem;
-  padding: 2rem 1.5rem;
-  /* Nothing escapes viewport at 320 px */
-  width: min(100%, 1200px);
-  margin-inline: auto;
-}
-
-/*
-  Grid placement (two-column ≥ 768 px):
-    .timer-widget  → column 1, row 1
-    .todo-widget   → column 2, row 1
-    .links-widget  → both columns, row 2
-*/
-.timer-widget {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.todo-widget {
-  grid-column: 2;
-  grid-row: 1;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  padding: 0 2rem 3rem;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
 }
 
 .links-widget {
   grid-column: 1 / -1;
-  grid-row: 2;
 }
 
-/* Widget card */
+/* ============================================================
+   WIDGET CARDS - GLASSMORPHISM WITH HOVER EFFECTS
+   ============================================================ */
+
 .widget {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.5);
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 1.75rem 2rem;
-  width: min(100%, 100%);
-  transition: background-color var(--transition), border-color var(--transition), transform 0.2s ease;
-  overflow: hidden; /* prevent content overflow at 320 px */
+  padding: 2rem;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.6s ease backwards;
+}
+
+.timer-widget { animation-delay: 0.1s; }
+.todo-widget { animation-delay: 0.2s; }
+.links-widget { animation-delay: 0.3s; }
+
+.widget::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent) 0%, #9f7aea 100%);
+  opacity: 0;
+  transition: opacity var(--transition);
 }
 
 .widget:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(102, 126, 234, 0.3);
+}
+
+.widget:hover::before {
+  opacity: 1;
 }
 
 .widget h2 {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
   border-bottom: 2px solid var(--border);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  position: relative;
 }
 
 .widget h2::before {
-  content: "";
-  width: 4px;
-  height: 1.25rem;
-  background-color: var(--accent);
-  border-radius: 2px;
-}
-
-/* Single-column below 768 px */
-@media (max-width: 767px) {
-  main.dashboard-grid {
-    grid-template-columns: 1fr;
-    padding: 1rem;
-    gap: 1rem;
-  }
-
-  .timer-widget,
-  .todo-widget,
-  .links-widget {
-    grid-column: 1;
-    grid-row: auto;
-  }
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
 }
 
 
 /* ============================================================
-   TASK 8.3 — Component & State Styles
+   TIMER WIDGET - PREMIUM DESIGN
    ============================================================ */
 
-/* ----------------------------------------------------------
-   Shared form row
-   ---------------------------------------------------------- */
-.form-row {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  margin-bottom: 0.75rem;
-}
-
-/* ----------------------------------------------------------
-   Inputs (generic)
-   ---------------------------------------------------------- */
-input[type="text"],
-input[type="number"],
-input[type="url"] {
-  background-color: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
-  font-size: 0.9rem;
-  padding: 0.4rem 0.65rem;
-  width: min(100%, 100%);
-  transition: border-color var(--transition), box-shadow var(--transition);
-}
-
-input[type="text"]:focus-visible,
-input[type="number"]:focus-visible,
-input[type="url"]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-color: var(--accent);
-}
-
-/* ----------------------------------------------------------
-   Buttons — base
-   ---------------------------------------------------------- */
-button {
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.5rem 1rem;
-  background-color: var(--surface);
-  color: var(--text);
-  transition: background-color var(--transition), color var(--transition),
-              border-color var(--transition), box-shadow var(--transition), transform 0.1s ease;
-  line-height: 1.4;
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-button:hover {
-  background-color: var(--border);
-  transform: translateY(-1px);
-}
-
-button:active {
-  transform: translateY(0);
-}
-
-button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Primary (accent) buttons */
-.btn-primary,
-button[type="submit"] {
-  background-color: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-.btn-primary:hover,
-button[type="submit"]:hover {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
-  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
-}
-
-/* Danger buttons (delete) */
-.btn-danger {
-  background-color: transparent;
-  color: var(--error);
-  border-color: var(--error);
-}
-
-.btn-danger:hover {
-  background-color: var(--error);
-  color: #ffffff;
-}
-
-/* Small icon-like action buttons */
-.btn-icon {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.8rem;
-  border-radius: calc(var(--radius) * 0.75);
-}
-
-/* ----------------------------------------------------------
-   Theme toggle button — styled as a pill toggle
-   ---------------------------------------------------------- */
-#theme-toggle {
-  background-color: var(--bg);
-  border: 2px solid var(--accent);
-  border-radius: 9999px;          /* pill shape */
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 0.3rem 0.9rem;
-  letter-spacing: 0.03em;
-  margin-left: auto;              /* push to right edge of header */
-  transition: background-color var(--transition), color var(--transition),
-              border-color var(--transition);
-  flex-shrink: 0;
-}
-
-#theme-toggle:hover {
-  background-color: var(--accent);
-  color: #ffffff;
-}
-
-#theme-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* ----------------------------------------------------------
-   Timer Widget
-   ---------------------------------------------------------- */
 #timer-display {
-  font-size: 4rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 5rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 50%, #ed64a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   text-align: center;
-  margin: 1rem 0 1.5rem;
-  padding: 1rem;
-  background-color: var(--bg);
+  margin: 2rem 0;
+  padding: 2rem;
+  background-color: var(--accent-light);
   border-radius: var(--radius);
-  transition: color var(--transition), background-color var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+#timer-display::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 3s infinite;
 }
 
 .timer-controls {
   display: flex;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  margin-bottom: 2rem;
 }
 
-/* Duration form */
+.timer-controls button {
+  padding: 0.875rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#timer-start {
+  background: linear-gradient(135deg, var(--success) 0%, #38b2ac 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+}
+
+#timer-start:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+}
+
+#timer-stop {
+  background: linear-gradient(135deg, var(--warning) 0%, #f6ad55 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(237, 137, 54, 0.4);
+}
+
+#timer-stop:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(237, 137, 54, 0.6);
+}
+
+#timer-reset {
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+#timer-reset:hover {
+  background: var(--bg);
+  transform: translateY(-2px);
+}
+
+
 #duration-form {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
-  margin-top: 0.5rem;
+  background: var(--accent-light);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  border: 2px dashed var(--border);
+}
+
+#duration-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex: 1 1 100%;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.8rem;
 }
 
 #duration-input {
-  width: min(100%, 6rem);
+  flex: 1;
+  min-width: 100px;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all var(--transition);
 }
 
-#duration-error {
-  font-size: 0.8rem;
+#duration-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+#duration-form button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.85rem;
+}
+
+#duration-form button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+#duration-error, #name-error, #task-error,
+#link-label-error, #link-url-error, #link-limit-error {
   color: var(--error);
-  width: 100%;
-  margin-top: 0.25rem;
-}
-
-/* .timer--finished — flash animation (Requirement 3.7) */
-@keyframes timer-flash {
-  0%, 100% { color: var(--text); }
-  50%       { color: var(--error); }
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(245, 101, 101, 0.1);
+  border-radius: 8px;
+  border-left: 4px solid var(--error);
 }
 
 .timer--finished {
-  animation: timer-flash 0.7s ease-in-out 4;
-  color: var(--error);
+  animation: timerFlash 0.8s ease-in-out 5, timerPulse 1.5s ease-in-out infinite;
 }
 
-/* ----------------------------------------------------------
-   To-Do List Widget
-   ---------------------------------------------------------- */
+
+/* ============================================================
+   TO-DO LIST - MODERN CARDS WITH ANIMATIONS
+   ============================================================ */
+
 #task-form {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
 #task-input {
-  flex: 1 1 0;
-  min-width: 0;
-  width: min(100%, 100%);
+  flex: 1;
+  min-width: 200px;
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  transition: all var(--transition);
+  font-weight: 500;
 }
 
-#task-error {
-  font-size: 0.8rem;
-  color: var(--error);
-  width: 100%;
-  margin-bottom: 0.5rem;
+#task-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  transform: scale(1.01);
 }
 
-/* Task list */
+#task-form button {
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+#task-form button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
 #task-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  padding: 0;
+  gap: 0.75rem;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
 }
 
-/* Task list item — normal state */
+#task-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+#task-list::-webkit-scrollbar-track {
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+#task-list::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 10px;
+}
+
 .task-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.625rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background-color: var(--bg);
-  transition: background-color var(--transition), border-color var(--transition);
-  min-width: 0;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  transition: all var(--transition);
+  animation: slideInLeft 0.4s ease backwards;
 }
 
 .task-item:hover {
   border-color: var(--accent);
+  transform: translateX(4px);
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
 }
 
-/* Complete toggle checkbox-like button */
 .task-toggle {
   flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 2px solid var(--border);
-  background-color: var(--surface);
-  padding: 0;
+  border: 3px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all var(--transition);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--transition), border-color var(--transition);
-  cursor: pointer;
+  font-size: 14px;
+  color: white;
 }
 
 .task-toggle:hover {
   border-color: var(--accent);
-  background-color: var(--bg);
-}
-
-.task-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Task description text */
-.task-description {
-  flex: 1 1 0;
-  font-size: 0.9rem;
-  color: var(--text);
-  word-break: break-word;
-  min-width: 0;
-  transition: color var(--transition), text-decoration var(--transition);
-}
-
-/* Task action buttons (edit / delete) */
-.task-actions {
-  display: flex;
-  gap: 0.25rem;
-  flex-shrink: 0;
-}
-
-/* Completed state — strikethrough + muted colour */
-.task-item.completed .task-description {
-  text-decoration: line-through;
-  color: var(--text-muted);
+  transform: scale(1.1);
 }
 
 .task-item.completed .task-toggle {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--success) 0%, #38b2ac 100%);
+  border-color: var(--success);
+  box-shadow: 0 0 15px rgba(72, 187, 120, 0.4);
 }
 
-.task-item.completed .task-toggle::after {
-  content: "✓";
-  font-size: 0.7rem;
-  color: #ffffff;
-  line-height: 1;
-}
-
-/* Edit mode — inline input */
-.task-item.editing .task-description {
-  display: none;
-}
-
-.task-edit-input {
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: 0.9rem;
-  padding: 0.2rem 0.4rem;
-  border: 1px solid var(--accent);
-  border-radius: calc(var(--radius) * 0.75);
-  background-color: var(--surface);
+.task-description {
+  flex: 1;
+  font-size: 1rem;
   color: var(--text);
-  width: min(100%, 100%);
+  font-weight: 500;
+  transition: all var(--transition);
 }
 
-.task-edit-input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.task-item.completed .task-description {
+  text-decoration: line-through;
+  color: var(--text-muted);
+  opacity: 0.6;
 }
 
-.task-edit-error {
-  font-size: 0.78rem;
+.task-edit, .task-delete {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.task-edit {
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.task-edit:hover {
+  background: var(--accent);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.task-delete {
+  background: rgba(245, 101, 101, 0.1);
   color: var(--error);
-  width: 100%;
-  padding-left: 0.25rem;
-  margin-top: 0.2rem;
 }
 
-/* ----------------------------------------------------------
-   Quick Links Widget
-   ---------------------------------------------------------- */
+.task-delete:hover {
+  background: var(--error);
+  color: white;
+  transform: translateY(-2px);
+}
+
+
+/* ============================================================
+   QUICK LINKS - PILL BUTTONS WITH GRADIENTS
+   ============================================================ */
+
 #link-form {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background: var(--accent-light);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  border: 2px dashed var(--border);
 }
 
-.link-form-row {
+.form-field {
   display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: flex-start;
 }
 
-#link-label-input {
-  flex: 1 1 0;
-  min-width: 0;
-  width: min(100%, 100%);
+#link-form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-#link-url-input {
-  flex: 2 1 0;
-  min-width: 0;
-  width: min(100%, 100%);
+#link-label-input, #link-url-input {
+  padding: 0.875rem 1.25rem;
+  border: 2px solid var(--border);
+  border-radius: 50px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  transition: all var(--transition);
+  font-weight: 500;
 }
 
-/* Per-field validation errors */
-#link-label-error,
-#link-url-error,
-#link-limit-error {
-  font-size: 0.8rem;
-  color: var(--error);
-  width: 100%;
-  margin-top: 0.15rem;
+#link-label-input:focus, #link-url-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
 }
 
-/* Quick link buttons — pill-shaped */
+#link-form button[type="submit"] {
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
+  color: white;
+  border: none;
+  padding: 1rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+#link-form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
 #link-list {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
+  gap: 0.75rem;
 }
 
 .link-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  background-color: var(--accent);
-  color: #ffffff;
-  border: none;
-  border-radius: 9999px;          /* pill shape */
-  padding: 0.35rem 0.9rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
+  gap: 0.5rem;
+  animation: scaleIn 0.4s ease backwards;
+}
+
+.link-item a {
+  background: linear-gradient(135deg, var(--accent) 0%, #9f7aea 100%);
+  color: white;
   text-decoration: none;
-  transition: background-color var(--transition), box-shadow var(--transition);
-  max-width: min(100%, 18rem);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all var(--transition);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  display: inline-block;
 }
 
-.link-btn:hover {
-  background-color: var(--accent-hover);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+.link-item a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
 }
 
-.link-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.link-delete-btn {
-  background-color: transparent;
-  border: none;
-  color: var(--text-muted);
-  padding: 0.2rem 0.35rem;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  cursor: pointer;
-  line-height: 1;
-  transition: color var(--transition), background-color var(--transition);
-}
-
-.link-delete-btn:hover {
+.link-delete {
+  background: rgba(245, 101, 101, 0.1);
   color: var(--error);
-  background-color: var(--bg);
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  font-weight: bold;
 }
 
-.link-delete-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.link-delete:hover {
+  background: var(--error);
+  color: white;
+  transform: scale(1.15) rotate(90deg);
 }
 
-/* Empty state message */
-.links-empty {
-  font-size: 0.875rem;
+.empty-state {
+  text-align: center;
   color: var(--text-muted);
   font-style: italic;
+  padding: 2rem;
+  background: var(--accent-light);
+  border-radius: var(--radius);
+  border: 2px dashed var(--border);
 }
 
-/* ----------------------------------------------------------
-   Inline validation messages (generic)
-   ---------------------------------------------------------- */
-.validation-msg {
-  font-size: 0.8rem;
-  color: var(--error);
-  margin-top: 0.2rem;
-  width: 100%;
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+footer {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 3rem;
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  position: relative;
+  z-index: 10;
 }
 
-/* ----------------------------------------------------------
-   Global focus-visible outline for all interactive controls
-   (catches any elements not individually addressed above)
-   ---------------------------------------------------------- */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+footer p {
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+@keyframes timerFlash {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.5) hue-rotate(20deg);
+  }
+}
+
+@keyframes timerPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* ============================================================
+   RESPONSIVE DESIGN - MOBILE OPTIMIZATION
+   ============================================================ */
+
+@media (max-width: 768px) {
+  header {
+    padding: 2rem 1rem 1.5rem;
+  }
+  
+  .theme-toggle {
+    top: 1rem;
+    right: 1rem;
+  }
+  
+  #theme-toggle {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.8rem;
+  }
+  
+  #greeting-text {
+    font-size: 1.5rem;
+  }
+  
+  #clock-display {
+    font-size: 3.5rem;
+  }
+  
+  #date-display {
+    font-size: 1rem;
+  }
+  
+  #name-form {
+    padding: 0.75rem 1rem;
+  }
+  
+  main.dashboard-grid {
+    grid-template-columns: 1fr;
+    padding: 0 1rem 2rem;
+    gap: 1.5rem;
+  }
+  
+  .widget {
+    padding: 1.5rem;
+  }
+  
+  .widget h2 {
+    font-size: 1.25rem;
+  }
+  
+  #timer-display {
+    font-size: 3.5rem;
+    padding: 1.5rem;
+  }
+  
+  .timer-controls button {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+  }
+  
+  #task-form, #link-form {
+    flex-direction: column;
+  }
+  
+  #task-input, #link-label-input, #link-url-input {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  #clock-display {
+    font-size: 2.5rem;
+  }
+  
+  #timer-display {
+    font-size: 2.5rem;
+  }
+  
+  .widget {
+    padding: 1.25rem;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY & FOCUS STATES
+   ============================================================ */
+
+*:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
